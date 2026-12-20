@@ -55,6 +55,8 @@ public class BasePlayerItem : BaseAnimating
 	public BasePlayerItem Next;
 	[Save( FieldType.Integer )]
 	public new int Id;
+	[Save( FieldType.Boolean )]
+	private bool _touchTargetsFired;
 
 	public virtual int ItemSlot => 0;
 
@@ -421,6 +423,16 @@ public class BasePlayerItem : BaseAnimating
 
 		if ( !HalfLifeDll.GameRules.CanHavePlayerItem( player, this ) )
 		{
+			// A map-placed weapon can also be a scripted trigger (e.g. the sniper range
+			// rifle in ofboot4). When the player already owns it with full ammo the pickup
+			// is refused by the game rules, so fire its targets once on touch to avoid
+			// softlocking the map.
+			if ( !_touchTargetsFired && !string.IsNullOrEmpty( Target ) && player.HasPlayerItem( this ) )
+			{
+				_touchTargetsFired = true;
+				UseTargets( other, UseType.Toggle, 0f );
+			}
+
 			if ( HalfLifeDll.EvilImpulse101 )
 				Remove();
 

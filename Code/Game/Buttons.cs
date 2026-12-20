@@ -324,6 +324,8 @@ public class BaseButton : BaseToggle
 	public byte UnlockedSentence { get; set; }
 	[Save( FieldType.Integer )]
 	public int Sounds { get; set; }
+	[Save( FieldType.Boolean )]
+	private bool _damageActivated;
 
 	protected LockSound LockSounds { get; } = new();
 
@@ -459,6 +461,10 @@ public class BaseButton : BaseToggle
 		}
 		else
 		{
+			// Shootable target buttons (e.g. the sniper range targets hack_1..3 in
+			// ofboot4) can otherwise become permanently locked if the map's intro
+			// sequence was skipped. Let damage activation bypass the master lock.
+			_damageActivated = true;
 			ButtonActivate();
 		}
 
@@ -542,7 +548,7 @@ public class BaseButton : BaseToggle
 	{
 		Server.EmitSound( this, SoundChannel.Voice, Noise, 1f, Server.AttenuationNormal );
 
-		if ( !IsMasterTriggered( Master, Activator ) )
+		if ( !IsMasterTriggered( Master, Activator ) && !_damageActivated )
 		{
 			PlayLockSounds( LockSounds, true, true );
 			return;
@@ -562,9 +568,10 @@ public class BaseButton : BaseToggle
 
 	protected void TriggerAndWait()
 	{
-		if ( !IsMasterTriggered( Master, Activator ) )
+		if ( !IsMasterTriggered( Master, Activator ) && !_damageActivated )
 			return;
 
+		_damageActivated = false;
 		ToggleState = ToggleState.AtTop;
 
 		if ( StayPushed || (SpawnFlags & SpawnFlagToggle) != 0 )

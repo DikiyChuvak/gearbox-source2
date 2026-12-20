@@ -1,0 +1,20 @@
+header	c:\sierra\half-life\gearbox\models\crashed_osprey.mdl	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+bone	Bone03	-1	0	-1	-1	-1	-1	-1	-1	0	0	0	0	0	0	0.003906369209289551	0.003906369209289551	0.003906369209289551	1.1984590855718125e-05	1.1984590855718125e-05	4.79383634228725e-05
+bone	Bone02	0	0	-1	-1	-1	-1	-1	-1	0	-0.8868560194969177	49.663761138916016	0	0	0	0.003906369209289551	0.003906369209289551	0.003906369209289551	1.1984590855718125e-05	1.1984590855718125e-05	1.1984590855718125e-05
+hitbox	1	0	0	0	0	1.0	1.0	1.0
+seqgroup	default		0	0
+sequence	crash	30.0	0	0	0	7	0	704	0	0	0	0	0	0	0	-330.6431579589844	-309.3500061035156	-45.266239166259766	375.0468444824219	489.07000732421875	259.80377197265625	1	500	0	0	0	0	1.0	0	0	0	0	0	0	0
+bodypart	studio	1	1
+texture	fuselage_side_dead.bmp	0	320	76
+texture	fuselage_top_dead.bmp	0	320	32
+texture	fuselage_bottom_dead.bmp	0	36	311
+texture	cockpit_dead.bmp	0	44	64
+texture	bulhead_dead.bmp	0	120	102
+texture	cabinpanel.BMP	0	48	41
+texture	dead_interior.bmp	0	64	64
+texture	OSP_wing_dead.bmp	0	256	64
+texture	seats_dead.bmp	0	64	48
+texture	tail_side_dead.bmp	0	56	89
+texture	engine_side_dead.bmp	0	68	110
+texture	intake.bmp	0	28	28
+texture	prop.bmp	0	16	21

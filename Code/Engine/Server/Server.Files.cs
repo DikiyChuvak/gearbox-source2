@@ -29,7 +29,8 @@ partial class Server
 			return FileSystem.Data.ReadAllBytes( parts[1] ).ToArray();
 
 		var path = string.Join( '/', parts[1].Split( ['/', '\\'], StringSplitOptions.RemoveEmptyEntries ) );
-		var task = MountUtility.FindLoader( $"mount://{MountIdent}/{parts[0]}/{path}" )?.GetOrCreate();
+		var ident = MountIdentForDirectory( MountIdent, parts[0] );
+		var task = MountUtility.FindLoader( $"mount://{ident}/{parts[0]}/{path}" )?.GetOrCreate();
 
 		if ( task is { IsCompletedSuccessfully: true } && task.Result is byte[] data )
 			return data.AsSpan().ToArray();
@@ -172,12 +173,13 @@ partial class Server
 	{
 		var found = new List<string>();
 		var ident = MountIdent;
-		var facepunch = ident == FacepunchMountIdent;
-		var resources = Sandbox.Mounting.Directory.Get( ident )?.Resources ?? [];
+		var facepunch = UsingFacepunchMount;
 
 		foreach ( var searchPath in _searchPaths )
 		{
-			var prefix = $"mount://{ident}/{searchPath}/{directory}/";
+			var candidateIdent = MountIdentForDirectory( ident, searchPath );
+			var resources = Sandbox.Mounting.Directory.Get( candidateIdent )?.Resources ?? [];
+			var prefix = $"mount://{candidateIdent}/{searchPath}/{directory}/";
 			var names = new SortedSet<string>( StringComparer.OrdinalIgnoreCase );
 
 			foreach ( var resource in resources )

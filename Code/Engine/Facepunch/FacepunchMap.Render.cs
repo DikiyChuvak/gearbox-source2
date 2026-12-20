@@ -52,7 +52,7 @@ partial class FacepunchMap : IBrushModelHost
 		{
 			foreach ( var directory in TextureDirectories )
 			{
-				var path = $"mount://{Server.FacepunchMountIdent}/{directory}/{TexturesDirectory}/{System.IO.Path.GetFileNameWithoutExtension( wadFile )}/{name}.vtex";
+				var path = Server.FindFacepunchResourcePath( directory, $"{TexturesDirectory}/{System.IO.Path.GetFileNameWithoutExtension( wadFile )}/{name}.vtex" );
 
 				if ( Sandbox.Mounting.MountUtility.FindLoader( path ) is not null && ReadTexture( Texture.Load( path ), texture ) is { } found )
 					return found;

@@ -1,0 +1,24 @@
+header		0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+texture	APCHE_Side2.bmp	0	124	80
+texture	APCHE_Tail1.bmp	0	84	89
+texture	APCHE_TailRotor1.bmp	0	76	43
+texture	APCHE_Tail_Fin1.bmp	0	80	23
+texture	APCHE_Front1.bmp	0	52	54
+texture	APCHE_Side3.bmp	0	120	66
+texture	APCHE_Wheel&Gun1.bmp	0	80	42
+texture	APCHE_Missles1.bmp	0	68	35
+texture	APCHE_Pod_Fnt1.bmp	0	60	62
+texture	APCHE_Top1.bmp	0	40	144
+texture	APCHE_Top_Rotor1.bmp	0	48	46
+texture	APCHE_Side4.bmp	0	120	64
+texture	APCHE_Bottom1.bmp	0	36	103
+texture	APCHE_Front2.bmp	0	36	27
+texture	APCHE_TopCanopy1.bmp	0	36	124
+texture	APCHE_Eside1.bmp	0	68	22
+texture	APCHE_Exhaust2.bmp	0	64	69
+texture	APCHE_Exhaust1.bmp	0	48	74
+texture	APCHE_Brace1.bmp	0	16	95
+texture	APCHE_Wing1.bmp	0	68	45
+texture	APCHE_Extra1.bmp	0	60	32
+texture	APCHE_Pod1.bmp	0	60	22
+texture	APCHE_Blade1.bmp	0	16	148

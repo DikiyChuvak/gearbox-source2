@@ -214,7 +214,7 @@ public sealed class GameMenuLink : Button
 
 public sealed class GameMenuLinks : Panel
 {
-	private const string GitHubUrl = "https://github.com/Asphaltian/halflife-enhanced";
+	private const string GitHubUrl = "https://github.com/DikiyChuvak/gearbox-source2";
 	private const int Spacing = 32;
 	private const int HighlightWide = 18;
 	private const int HighlightTall = 8;

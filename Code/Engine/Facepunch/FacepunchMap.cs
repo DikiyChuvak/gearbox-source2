@@ -52,7 +52,19 @@ public sealed partial class FacepunchMap
 
 	public static FacepunchMap Find( string name ) => _maps.Find( x => x.Name.Equals( name, StringComparison.OrdinalIgnoreCase ) );
 
-	public static string FindScene( string name ) => Server.FindMountPath( name, ".scene" ) is { } path ? $"{path}.scene/world.scene" : null;
+	public static string FindScene( string name )
+	{
+		if ( Server.FindMountPath( name, ".scene" ) is not { } path )
+			return null;
+
+		var scene = $"{path}.scene";
+		var world = $"{scene}/world.scene";
+
+		if ( MountUtility.FindLoader( world ) is not null )
+			return world;
+
+		return MountUtility.FindLoader( scene ) is not null ? scene : null;
+	}
 
 	public static async Task<FacepunchMap> LoadAsync( string name )
 	{

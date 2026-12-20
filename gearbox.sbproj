@@ -1,7 +1,7 @@
 {
   "Title": "Half-Life: Opposing Force s&box edition",
   "Type": "game",
-  "Org": "local",
+  "Org": "nousername",
   "OrgTitle": null,
   "Ident": "gearbox",
   "Schema": 1,
@@ -11,7 +11,7 @@
   "PackageReferences": [],
   "EditorReferences": null,
   "Mounts": [
-    "opposingforce_enhanced"
+    "opfor"
   ],
   "IsStandaloneOnly": false,
   "AI": {
@@ -52,6 +52,7 @@
     "WorkshopTags": [
       "Action",
       "Shooter"
-    ]
+    ],
+    "WorkshopId": 3859853765
   }
 }

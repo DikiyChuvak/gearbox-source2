@@ -9,6 +9,7 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 {
 	public const string OwnMountIdent = GoldSrcMount.HalfLifeMount.MountIdent;
 	public const string FacepunchMountIdent = "opfor";
+	public const string BaseFacepunchMountIdent = "hl1";
 	public const string GameDirectory = "gearbox";
 	public const string PlatformDirectory = "platform";
 	public const string FallbackDirectory = "";
@@ -362,12 +363,19 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 			MountPaths.Clear();
 		}
 
-		if ( !UsingFacepunchMount || Sandbox.Mounting.Directory.Get( FacepunchMountIdent ) is { IsMounted: true } )
-			return;
+		if ( UsingFacepunchMount && Sandbox.Mounting.Directory.Get( FacepunchMountIdent ) is { IsMounted: false } )
+		{
+			await Sandbox.Mounting.Directory.Mount( FacepunchMountIdent );
 
-		await Sandbox.Mounting.Directory.Mount( FacepunchMountIdent );
+			MountPaths.Clear();
+		}
 
-		MountPaths.Clear();
+		if ( UsingFacepunchMount && Sandbox.Mounting.Directory.Get( BaseFacepunchMountIdent ) is { IsMounted: false } )
+		{
+			await Sandbox.Mounting.Directory.Mount( BaseFacepunchMountIdent );
+
+			MountPaths.Clear();
+		}
 	}
 
 	public static bool IsMapValid( string mapName ) => UsingFacepunchMount
@@ -416,7 +424,16 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 			|| MountUtility.FindLoader( $"{path}.vmdl" ) is not null
 			|| MountUtility.FindLoader( $"{path}.vtex" ) is not null
 			|| MountUtility.FindLoader( $"{path}.vsnd" ) is not null
-			|| MountUtility.FindLoader( $"{path}.scene" ) is not null;
+			|| MountUtility.FindLoader( $"{path}.scene" ) is not null
+			|| MountUtility.FindLoader( $"{path}/frame0.vtex" ) is not null;
+	}
+
+	private static string MountIdentForDirectory( string ident, string directory )
+	{
+		if ( ident == FacepunchMountIdent && directory.StartsWith( "valve", StringComparison.OrdinalIgnoreCase ) )
+			return BaseFacepunchMountIdent;
+
+		return ident;
 	}
 
 	public static string GetMountPath( string fileName )
@@ -438,7 +455,8 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 
 		foreach ( var directory in _searchPaths )
 		{
-			var candidate = $"mount://{ident}/{directory}/{path}";
+			var candidateIdent = MountIdentForDirectory( ident, directory );
+			var candidate = $"mount://{candidateIdent}/{directory}/{path}";
 
 			if ( !MountFileExists( candidate ) )
 				continue;
@@ -448,6 +466,12 @@ public sealed partial class Server : GameObjectSystem<Server>, IHotloadManaged
 		}
 
 		return MountPaths[fileName] = result;
+	}
+
+	public static string FindFacepunchResourcePath( string directory, string path )
+	{
+		var ident = MountIdentForDirectory( FacepunchMountIdent, directory );
+		return $"mount://{ident}/{directory}/{path}";
 	}
 
 	public static string FindMountPath( string fileName, string resourceExtension = "" )

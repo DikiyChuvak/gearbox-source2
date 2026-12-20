@@ -188,7 +188,7 @@ public sealed class Vgui
 		Surface = new Surface( this );
 		Input = new Input( this );
 
-		foreach ( var file in new[] { "resource/valve_english.txt", "resource/gameui_english.txt", "resource/vgui_english.txt" } )
+		foreach ( var file in new[] { "resource/valve_english.txt", "resource/gearbox_english.txt", "resource/gameui_english.txt", "resource/vgui_english.txt" } )
 			AddLocalizationFile( file );
 	}
 

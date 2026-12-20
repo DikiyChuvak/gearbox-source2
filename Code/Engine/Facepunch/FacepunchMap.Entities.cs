@@ -533,9 +533,16 @@ partial class FacepunchMap
 		if ( item.ClassName != "monster_human_grunt" )
 			p.NonZero( "skin", Num( item.Override( "Skin" ) ) );
 
-		if ( item.ClassName is "monster_generic" or "monster_furniture"
-			&& MountFile( item.Override( "ModelPath", false ) ?? item.Find( "ModelPhysics" )?["Model"], ".mdl" ) is { } model )
-			p.Set( "model", model );
+		if ( item.ClassName is "monster_generic" or "monster_furniture" )
+		{
+			var modelSource = item.Override( "ModelPath", false )
+				?? item.Find( "ModelPhysics" )?["Model"]
+				?? item.Find( "SkinnedModelRenderer" )?["Model"]
+				?? item.Find( "ModelRenderer" )?["Model"];
+
+			if ( MountFile( modelSource, ".mdl" ) is { } model )
+				p.Set( "model", model );
+		}
 
 		if ( item.Override( "Pose" ) is { } pose )
 		{

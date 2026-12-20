@@ -353,7 +353,7 @@ partial class BaseMonster
 
 	public virtual bool HasHumanGibs()
 	{
-		return Classify() is ClassHumanMilitary or ClassPlayerAlly or ClassHumanPassive or ClassPlayer;
+		return Classify() is ClassHumanMilitary or ClassHumanMilitaryFriendly or ClassPlayerAlly or ClassHumanPassive or ClassPlayer;
 	}
 
 	public virtual bool HasAlienGibs()

@@ -1071,11 +1071,11 @@ partial class HalfLifeClientDll
 		{
 			if ( hit )
 			{
-				Engine.WeaponAnimation( _pipewrenchSwing % 3 switch { 0 => 5, 1 => 7, _ => 9 }, 0 );
+				Engine.WeaponAnimation( (_pipewrenchSwing % 3) switch { 0 => 5, 1 => 7, _ => 9 }, 0 );
 			}
 			else
 			{
-				Engine.WeaponAnimation( _pipewrenchSwing % 3 switch { 0 => 6, 1 => 8, _ => 10 }, 0 );
+				Engine.WeaponAnimation( (_pipewrenchSwing % 3) switch { 0 => 6, 1 => 8, _ => 10 }, 0 );
 
 				if ( _pipewrenchSwing % 2 == 0 )
 					Engine.PlaySound( args.EntIndex, args.Origin, SoundChannel.Weapon, "weapons/pwrench_miss1.wav", 1f, Server.AttenuationNormal, 0, Server.PitchNormal );

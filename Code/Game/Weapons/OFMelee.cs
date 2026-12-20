@@ -157,8 +157,6 @@ public class Pipewrench : BaseOfMelee
 
 	[Save( FieldType.Time )]
 	private float _bigSwingStart;
-	[Save( FieldType.Integer )]
-	private int _swingMode;
 
 	public override int ItemSlot => 1;
 
@@ -217,7 +215,6 @@ public class Pipewrench : BaseOfMelee
 
 	public override void Holster( int skipLocal = 0 )
 	{
-		_swingMode = 0;
 		InSpecialReload = 0;
 		SetThink( null );
 
@@ -230,7 +227,7 @@ public class Pipewrench : BaseOfMelee
 
 	public override void PrimaryAttack()
 	{
-		if ( _swingMode == 0 && !Swing( true ) )
+		if ( InSpecialReload == 0 && !Swing( true ) )
 		{
 			SetThink( SwingAgain );
 			NextThink = (float)(Globals.Time + 0.1);
@@ -239,13 +236,12 @@ public class Pipewrench : BaseOfMelee
 
 	public override void SecondaryAttack()
 	{
-		if ( _swingMode != 1 )
+		if ( InSpecialReload != 1 )
 		{
 			SendWeaponAnim( AnimBigSwingStart );
 			_bigSwingStart = Globals.Time;
 		}
 
-		_swingMode = 1;
 		InSpecialReload = 1;
 		NextPrimaryAttack = NextSecondaryAttack = GetNextAttackDelay( 0.1f );
 		TimeWeaponIdle = WeaponTimeBase + 0.2f;
@@ -265,7 +261,6 @@ public class Pipewrench : BaseOfMelee
 		{
 			if ( first )
 			{
-				SendWeaponAnim( AnimAttack1Miss );
 				NextPrimaryAttack = GetNextAttackDelay( 0.75f );
 				NextSecondaryAttack = GetNextAttackDelay( 0.75f );
 				TimeWeaponIdle = WeaponTimeBase + 1f;
@@ -346,24 +341,19 @@ public class Pipewrench : BaseOfMelee
 		if ( TimeWeaponIdle > WeaponTimeBase )
 			return;
 
-		if ( _swingMode == 1 )
+		if ( InSpecialReload == 1 )
 		{
-			if ( ClientSide || Globals.Time > _bigSwingStart + 1f )
+			if ( Globals.Time > _bigSwingStart + 1f )
 			{
-				_swingMode = 2;
 				InSpecialReload = 2;
 				TimeWeaponIdle = WeaponTimeBase + 1.2f;
 				SetThink( BigSwing );
 				NextThink = (float)(Globals.Time + 0.1);
-
-				if ( ClientSide )
-					BigSwing();
 			}
 
 			return;
 		}
 
-		_swingMode = 0;
 		InSpecialReload = 0;
 
 		var random = Util.SharedRandomFloat( (uint)Player.RandomSeed, 0f, 1f );

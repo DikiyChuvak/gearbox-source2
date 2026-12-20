@@ -383,9 +383,16 @@ public class HGrunt : SquadMonster
 		gun.AVelocity = new Vector3( 0f, Server.RandomFloat( 200f, 400f ), 0f );
 	}
 
+	private bool CanDropGun()
+	{
+		var model = Server.GetModelPtr( this );
+
+		return model is { BodyParts.Length: > GunGroup, Attachments.Length: > 0 } && GetBodygroup( GunGroup ) != GunNone;
+	}
+
 	public override void GibMonster()
 	{
-		if ( GetBodygroup( 2 ) != 2 )
+		if ( CanDropGun() )
 		{
 			var gunPosition = Server.GetAttachment( this, 0 );
 
@@ -612,7 +619,7 @@ public class HGrunt : SquadMonster
 
 	public override void Killed( BaseEntity attacker, int gib )
 	{
-		if ( ShouldBecomeRagdoll( gib ) && GetBodygroup( GunGroup ) != GunNone )
+		if ( ShouldBecomeRagdoll( gib ) && CanDropGun() )
 			DropGun();
 
 		base.Killed( attacker, gib );
@@ -620,6 +627,9 @@ public class HGrunt : SquadMonster
 
 	private void DropGun()
 	{
+		if ( !CanDropGun() )
+			return;
+
 		var gunPosition = Server.GetAttachment( this, 0 );
 
 		SetBodygroup( GunGroup, GunNone );

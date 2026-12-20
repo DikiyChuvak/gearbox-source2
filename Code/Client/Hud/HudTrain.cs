@@ -28,7 +28,7 @@ public sealed class HudTrain( Hud hud ) : HudBase( hud )
 		if ( _position == 0 )
 			return;
 
-		Hud.UnpackRgb( out var r, out var g, out var b, Hud.RgbYellowish );
+		Hud.UnpackHudRgb( out var r, out var g, out var b, Hud.RgbYellowish );
 		Engine.SpriteSet( _sprite, r, g, b );
 
 		var y = Hud.ScreenHeight - Engine.SpriteHeight( _sprite, 0 ) - Hud.FontHeight;

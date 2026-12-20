@@ -214,7 +214,6 @@ public sealed class GameMenuLink : Button
 
 public sealed class GameMenuLinks : Panel
 {
-	private const string DiscordUrl = "https://discord.gg/rbCJdZjewf";
 	private const string GitHubUrl = "https://github.com/Asphaltian/halflife-enhanced";
 	private const int Spacing = 32;
 	private const int HighlightWide = 18;
@@ -230,7 +229,6 @@ public sealed class GameMenuLinks : Panel
 
 		_links =
 		[
-			new GameMenuLink( vgui, this, "DiscordLink", "Discord", "ui/discord.svg", DiscordUrl ),
 			new GameMenuLink( vgui, this, "GitHubLink", "GitHub", "ui/github.svg", GitHubUrl )
 		];
 

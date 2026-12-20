@@ -117,7 +117,7 @@ public sealed class HistoryResource( Hud hud )
 			var scale = (item.DisplayTime - time) * 80;
 			var y = hud.ScreenHeight - (PickupPickHeight + (PickupGap * i));
 
-			Hud.UnpackRgb( out var r, out var g, out var b, Hud.RgbYellowish );
+			hud.UnpackHudRgb( out var r, out var g, out var b, Hud.RgbYellowish );
 
 			if ( item.Type == HistorySlot.Ammo )
 			{
@@ -140,7 +140,7 @@ public sealed class HistoryResource( Hud hud )
 				var weapon = weapons.GetWeapon( item.Id );
 
 				if ( !weapons.HasAmmo( weapon ) )
-					Hud.UnpackRgb( out r, out g, out b, Hud.RgbRedish );
+					hud.UnpackHudRgb( out r, out g, out b, Hud.RgbRedish );
 
 				Hud.ScaleColors( ref r, ref g, ref b, Math.Min( (int)scale, 255 ) );
 

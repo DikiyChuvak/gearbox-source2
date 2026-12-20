@@ -41,7 +41,8 @@ partial class Edict
 			_brushCollider.Enabled = brush;
 		}
 
-		var box = !brush && (Index < 1 || Index > server.MaxClients) && Solid is Solid.BBox or Solid.SlideBox && Size != Vector3.Zero;
+		// Flat boxes (1 unit high at ground level) are dead bodies: GoldSrc ignores them for movement and they must not create scene colliders either.
+		var box = !brush && (Index < 1 || Index > server.MaxClients) && Solid is Solid.BBox or Solid.SlideBox && Size != Vector3.Zero && !(Mins.z == 0f && Maxs.z == 1f);
 
 		if ( box && _boxCollider is null )
 		{

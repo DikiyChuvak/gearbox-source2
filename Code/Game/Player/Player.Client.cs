@@ -888,8 +888,8 @@ public class DeadHev : BaseMonster
 
 	public override void Spawn()
 	{
-		Server.PrecacheModel( "models/player.mdl" );
-		SetModel( "models/player.mdl" );
+		Server.PrecacheModel( "models/deadhaz.mdl" );
+		SetModel( "models/deadhaz.mdl" );
 
 		Effects = 0;
 		YawSpeed = 8f;

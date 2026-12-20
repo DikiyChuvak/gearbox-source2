@@ -35,7 +35,7 @@ public sealed class HudAmmoSecondary( Hud hud ) : HudBase( hud )
 		if ( (Hud.HideHudDisplay & (Hud.HideWeapons | Hud.HideAll)) != 0 )
 			return;
 
-		Hud.UnpackRgb( out var r, out var g, out var b, Hud.RgbYellowish );
+		Hud.UnpackHudRgb( out var r, out var g, out var b, Hud.RgbYellowish );
 
 		var a = Math.Max( Hud.MinAlpha, (int)_fade );
 

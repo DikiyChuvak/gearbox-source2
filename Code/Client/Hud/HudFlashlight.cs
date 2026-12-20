@@ -1,3 +1,4 @@
+using System;
 using GoldSrc;
 
 namespace HalfLife;
@@ -7,6 +8,8 @@ public sealed class HudFlashlight( Hud hud ) : HudBase( hud )
 	private int _sprite1;
 	private int _sprite2;
 	private int _beam;
+	private int _nightVisionSprite;
+	private int _lastNightVisionFrame = -1;
 	private SpriteRect _rect1;
 	private SpriteRect _rect2;
 	private SpriteRect _rectBeam;
@@ -14,6 +17,8 @@ public sealed class HudFlashlight( Hud hud ) : HudBase( hud )
 	private int _battery;
 	private bool _on;
 	private int _width;
+
+	public bool IsOn => _on;
 
 	public override void Init()
 	{
@@ -24,7 +29,7 @@ public sealed class HudFlashlight( Hud hud ) : HudBase( hud )
 
 		Flags |= Active;
 
-		Hud.AddHudElem( this );
+		Hud.AddHudElemFirst( this );
 	}
 
 	public override void Reset()
@@ -41,6 +46,7 @@ public sealed class HudFlashlight( Hud hud ) : HudBase( hud )
 		_sprite1 = Hud.GetSprite( empty );
 		_sprite2 = Hud.GetSprite( full );
 		_beam = Hud.GetSprite( beam );
+		_nightVisionSprite = Hud.LoadSprite( "sprites/of_nv_b.spr" );
 		_rect1 = Hud.GetSpriteRect( empty );
 		_rect2 = Hud.GetSpriteRect( full );
 		_rectBeam = Hud.GetSpriteRect( beam );
@@ -82,7 +88,7 @@ public sealed class HudFlashlight( Hud hud ) : HudBase( hud )
 
 		var a = _on ? 225 : Hud.MinAlpha;
 
-		Hud.UnpackRgb( out var r, out var g, out var b, _batteryFraction < 0.20 ? Hud.RgbRedish : Hud.RgbYellowish );
+		Hud.UnpackHudRgb( out var r, out var g, out var b, _batteryFraction < 0.20 ? Hud.RgbRedish : Hud.RgbYellowish );
 		Hud.ScaleColors( ref r, ref g, ref b, a );
 
 		var y = (_rect1.Bottom - _rect2.Top) / 2;
@@ -97,6 +103,8 @@ public sealed class HudFlashlight( Hud hud ) : HudBase( hud )
 
 			Engine.SpriteSet( _beam, r, g, b );
 			Engine.SpriteDrawAdditive( 0, x, y, _rectBeam );
+
+			DrawNightVision();
 		}
 
 		x = Hud.ScreenWidth - _width - (_width / 2);
@@ -108,5 +116,36 @@ public sealed class HudFlashlight( Hud hud ) : HudBase( hud )
 
 		Engine.SpriteSet( _sprite2, r, g, b );
 		Engine.SpriteDrawAdditive( 0, x + offset, y, _rect2 with { Left = _rect2.Left + offset } );
+	}
+
+	private void DrawNightVision()
+	{
+		var frames = Engine.SpriteFrames( _nightVisionSprite );
+		var width = Engine.SpriteWidth( _nightVisionSprite, 0 );
+		var height = Engine.SpriteHeight( _nightVisionSprite, 0 );
+
+		if ( frames <= 0 || width <= 0 || height <= 0 )
+			return;
+
+		var frame = Hud.Rand() % frames;
+
+		if ( frame == _lastNightVisionFrame )
+			frame = (frame + 1) % frames;
+
+		_lastNightVisionFrame = frame;
+
+		Engine.SpriteSet( _nightVisionSprite, 0, 170, 0 );
+
+		for ( var x = 0; x < Hud.ScreenWidth; x += width )
+		{
+			var drawWidth = Math.Min( width, Hud.ScreenWidth - x );
+
+			for ( var y = 0; y < Hud.ScreenHeight; y += height )
+			{
+				var drawHeight = Math.Min( height, Hud.ScreenHeight - y );
+
+				Engine.SpriteDrawAdditive( frame, x, y, new SpriteRect( 0, drawWidth, 0, drawHeight ) );
+			}
+		}
 	}
 }

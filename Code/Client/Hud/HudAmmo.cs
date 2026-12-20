@@ -531,7 +531,7 @@ public sealed class HudAmmo( Hud hud ) : HudBase( hud )
 		if ( _fade > 0f )
 			_fade -= (float)(Hud.TimeDelta * 20);
 
-		Hud.UnpackRgb( out var r, out var g, out var b, Hud.RgbYellowish );
+		Hud.UnpackHudRgb( out var r, out var g, out var b, Hud.RgbYellowish );
 		Hud.ScaleColors( ref r, ref g, ref b, a );
 
 		var y = Hud.ScreenHeight - Hud.FontHeight - (Hud.FontHeight / 2);
@@ -553,7 +553,7 @@ public sealed class HudAmmo( Hud hud ) : HudBase( hud )
 
 				x += ammoWidth / 2;
 
-				Hud.UnpackRgb( out r, out g, out b, Hud.RgbYellowish );
+				Hud.UnpackHudRgb( out r, out g, out b, Hud.RgbYellowish );
 
 				Engine.FillRgba( x, y, barWidth, Hud.FontHeight, r, g, b, a );
 
@@ -603,14 +603,14 @@ public sealed class HudAmmo( Hud hud ) : HudBase( hud )
 			if ( filled <= 0 )
 				filled = 1;
 
-			Hud.UnpackRgb( out r, out g, out b, Hud.RgbGreenish );
+			Hud.UnpackHudRgb( out r, out g, out b, Hud.RgbGreenish );
 			Engine.FillRgba( x, y, filled, height, r, g, b, 255 );
 
 			x += filled;
 			width -= filled;
 		}
 
-		Hud.UnpackRgb( out r, out g, out b, Hud.RgbYellowish );
+		Hud.UnpackHudRgb( out r, out g, out b, Hud.RgbYellowish );
 		Engine.FillRgba( x, y, width, height, r, g, b, 128 );
 
 		return x + width;
@@ -653,7 +653,7 @@ public sealed class HudAmmo( Hud hud ) : HudBase( hud )
 
 		for ( var i = 0; i < WeaponsResource.MaxWeaponSlots; i++ )
 		{
-			Hud.UnpackRgb( out r, out g, out b, Hud.RgbYellowish );
+			Hud.UnpackHudRgb( out r, out g, out b, Hud.RgbYellowish );
 			Hud.ScaleColors( ref r, ref g, ref b, 255 );
 
 			Engine.SpriteSet( Hud.GetSprite( _bucket0 + i ), r, g, b );
@@ -685,7 +685,7 @@ public sealed class HudAmmo( Hud hud ) : HudBase( hud )
 					if ( weapon is null || weapon.Id == 0 )
 						continue;
 
-					Hud.UnpackRgb( out r, out g, out b, Hud.RgbYellowish );
+					Hud.UnpackHudRgb( out r, out g, out b, Hud.RgbYellowish );
 
 					if ( _activeSelection == weapon )
 					{
@@ -703,7 +703,7 @@ public sealed class HudAmmo( Hud hud ) : HudBase( hud )
 						}
 						else
 						{
-							Hud.UnpackRgb( out r, out g, out b, Hud.RgbRedish );
+							Hud.UnpackHudRgb( out r, out g, out b, Hud.RgbRedish );
 							Hud.ScaleColors( ref r, ref g, ref b, 128 );
 						}
 
@@ -731,12 +731,12 @@ public sealed class HudAmmo( Hud hud ) : HudBase( hud )
 
 					if ( Weapons.HasAmmo( weapon ) )
 					{
-						Hud.UnpackRgb( out r, out g, out b, Hud.RgbYellowish );
+						Hud.UnpackHudRgb( out r, out g, out b, Hud.RgbYellowish );
 						a = 128;
 					}
 					else
 					{
-						Hud.UnpackRgb( out r, out g, out b, Hud.RgbRedish );
+						Hud.UnpackHudRgb( out r, out g, out b, Hud.RgbRedish );
 						a = 96;
 					}
 

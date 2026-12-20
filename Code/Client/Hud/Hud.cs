@@ -339,6 +339,8 @@ public sealed class Hud( HalfLifeClientDll dll )
 
 	public void AddHudElem( HudBase element ) => _hudList.Add( element );
 
+	public void AddHudElemFirst( HudBase element ) => _hudList.Insert( 0, element );
+
 	public int GetSprite( int index ) => index < 0 ? 0 : _sprites[index];
 
 	public SpriteRect GetSpriteRect( int index ) => _spriteRects[index];
@@ -785,6 +787,17 @@ public sealed class Hud( HalfLifeClientDll dll )
 	}
 
 	public static int Rand() => Game.Random.Next( 0, 0x8000 );
+
+	public void UnpackHudRgb( out int r, out int g, out int b, int rgb )
+	{
+		if ( Flash is { IsOn: true } )
+		{
+			r = g = b = 255;
+			return;
+		}
+
+		UnpackRgb( out r, out g, out b, rgb );
+	}
 
 	public static void UnpackRgb( out int r, out int g, out int b, int rgb )
 	{

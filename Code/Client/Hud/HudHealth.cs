@@ -139,7 +139,7 @@ public sealed class HudHealth( Hud hud ) : HudBase( hud )
 	{
 		if ( Health > 25 )
 		{
-			Hud.UnpackRgb( out r, out g, out b, Hud.RgbYellowish );
+			Hud.UnpackHudRgb( out r, out g, out b, Hud.RgbYellowish );
 		}
 		else
 		{
@@ -297,7 +297,7 @@ public sealed class HudHealth( Hud hud ) : HudBase( hud )
 		if ( _bitsDamage == 0 )
 			return;
 
-		Hud.UnpackRgb( out var r, out var g, out var b, Hud.RgbYellowish );
+		Hud.UnpackHudRgb( out var r, out var g, out var b, Hud.RgbYellowish );
 
 		var a = (int)(Math.Abs( Math.Sin( time * 2 ) ) * 256.0);
 

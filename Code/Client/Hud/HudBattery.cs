@@ -57,7 +57,7 @@ public sealed class HudBattery( Hud hud ) : HudBase( hud )
 		int a;
 		var rect = _rect2 with { Top = _rect2.Top + (int)(_height * ((100 - Math.Min( 100, _battery )) * 0.01)) };
 
-		Hud.UnpackRgb( out var r, out var g, out var b, Hud.RgbYellowish );
+		Hud.UnpackHudRgb( out var r, out var g, out var b, Hud.RgbYellowish );
 
 		if ( (Hud.WeaponBits & (1 << Hud.WeaponSuit)) == 0 )
 			return;

@@ -168,19 +168,20 @@ partial class Client
 
 		var newFlashlight = NewFlashlight != 0f && (effects & Effects.BrightLight) == 0 && (effects & Effects.DimLight) == Effects.DimLight;
 
-		if ( !newFlashlight )
-			FlashlightOff();
+		if ( newFlashlight )
+		{
+			UpdateNightVision( player.Origin + new Vector3( 0f, 0f, 16f ) );
+			return;
+		}
 
-		if ( newFlashlight || (effects & (Effects.BrightLight | Effects.DimLight)) == 0 )
+		FlashlightOff();
+
+		if ( (effects & (Effects.BrightLight | Effects.DimLight)) == 0 )
 		{
 			if ( _playerLight is { Key: 1 } )
 				_playerLight.Die = (float)ClientTime;
 
 			_playerLight = null;
-
-			if ( newFlashlight )
-				UpdateFlashlight( player.Origin + _viewHeight );
-
 			return;
 		}
 

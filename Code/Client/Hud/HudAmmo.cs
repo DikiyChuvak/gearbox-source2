@@ -424,6 +424,20 @@ public sealed class HudAmmo( Hud hud ) : HudBase( hud )
 		Engine.PlaySoundByName( "common/wpn_hudoff.wav", 1f );
 	}
 
+	private void SelectWeaponDirect( HudWeapon weapon )
+	{
+		if ( weapon is null )
+			return;
+
+		Engine.ServerCmd( weapon.Name );
+		WeaponSelect = weapon.Id;
+
+		_lastSelection = weapon;
+		_activeSelection = null;
+
+		Engine.PlaySoundByName( "common/wpn_select.wav", 1f );
+	}
+
 	private void UserCmdNextWeapon()
 	{
 		if ( Hud.PlayerDead || (Hud.HideHudDisplay & (Hud.HideWeapons | Hud.HideAll)) != 0 )
@@ -451,7 +465,7 @@ public sealed class HudAmmo( Hud hud ) : HudBase( hud )
 
 					if ( weapon is not null && Weapons.HasAmmo( weapon ) )
 					{
-						_activeSelection = weapon;
+						SelectWeaponDirect( weapon );
 						return;
 					}
 				}
@@ -492,7 +506,7 @@ public sealed class HudAmmo( Hud hud ) : HudBase( hud )
 
 					if ( weapon is not null && Weapons.HasAmmo( weapon ) )
 					{
-						_activeSelection = weapon;
+						SelectWeaponDirect( weapon );
 						return;
 					}
 				}

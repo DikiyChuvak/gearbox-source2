@@ -50,20 +50,28 @@ public class Barney : TalkMonster
 	private const int AnimEventShoot = 3;
 	private const int AnimEventHolster = 4;
 
-	private const int BodyGunHolstered = 0;
-	private const int BodyGunDrawn = 1;
-	private const int BodyGunGone = 2;
+	protected const int BodyGunHolstered = 0;
+	protected const int BodyGunDrawn = 1;
+	protected const int BodyGunGone = 2;
+
+	protected virtual string AllyModel => "models/barney.mdl";
+	protected virtual float SpawnHealth => HalfLifeDll.SkillData.BarneyHealth;
+	protected virtual string TalkPrefix => "BA";
+	protected virtual Bullet FireBullet => Bullet.Monster9mm;
+	protected virtual string FireSound => "barney/ba_attack2.wav";
+
+	protected string Sentence( string suffix ) => $"{TalkPrefix}_{suffix}";
 
 	[Save( FieldType.Boolean )]
-	private bool _gunDrawn;
+	protected bool _gunDrawn;
 	[Save( FieldType.Time )]
-	private float _painTime;
+	protected float _painTime;
 	[Save( FieldType.Time )]
-	private float _checkAttackTime;
+	protected float _checkAttackTime;
 	[Save( FieldType.Boolean )]
-	private bool _lastAttackCheck;
+	protected bool _lastAttackCheck;
 	[Save( FieldType.Float )]
-	private float _playerDamage;
+	protected float _playerDamage;
 
 	public override ObjectCaps ObjectCaps => base.ObjectCaps | ObjectCaps.ImpulseUse;
 
@@ -89,7 +97,7 @@ public class Barney : TalkMonster
 	public override void AlertSound()
 	{
 		if ( EnemyEntity is not null && OkToSpeak() )
-			PlaySentence( "BA_ATTACK", Server.RandomFloat( 2.8f, 3.2f ), Server.VolumeNormal, Server.AttenuationIdle );
+			PlaySentence( Sentence( "ATTACK" ), Server.RandomFloat( 2.8f, 3.2f ), Server.VolumeNormal, Server.AttenuationIdle );
 	}
 
 	public override void SetYawSpeed() => YawSpeed = Activity == Activity.Run ? 90f : 70f;
@@ -113,7 +121,7 @@ public class Barney : TalkMonster
 		return _lastAttackCheck;
 	}
 
-	public void BarneyFirePistol()
+	public virtual void BarneyFirePistol()
 	{
 		Server.Globals.MakeVectors( Angles );
 
@@ -123,7 +131,7 @@ public class Barney : TalkMonster
 		SetBlending( 0, MathLib.VectorAngles( shootDirection ).x );
 		Effects = Effects.MuzzleFlash;
 
-		FireBullets( 1, shootOrigin, shootDirection, BasePlayerWeapon.Cone2Degrees, 1024f, Bullet.Monster9mm );
+		FireBullets( 1, shootOrigin, shootDirection, BasePlayerWeapon.Cone2Degrees, 1024f, FireBullet );
 
 		var pitchShift = Server.RandomLong( 0, 20 );
 
@@ -132,7 +140,7 @@ public class Barney : TalkMonster
 		else
 			pitchShift -= 5;
 
-		Sound.EmitDyn( this, SoundChannel.Weapon, "barney/ba_attack2.wav", 1f, Server.AttenuationNormal, 0, 100 + pitchShift );
+		Sound.EmitDyn( this, SoundChannel.Weapon, FireSound, 1f, Server.AttenuationNormal, 0, 100 + pitchShift );
 
 		SoundEnt.InsertSound( WorldSound.Combat, Origin, 384, 0.3f );
 
@@ -148,13 +156,11 @@ public class Barney : TalkMonster
 				break;
 
 			case AnimEventDraw:
-				Body = BodyGunDrawn;
-				_gunDrawn = true;
+				DrawWeapon();
 				break;
 
 			case AnimEventHolster:
-				Body = BodyGunHolstered;
-				_gunDrawn = false;
+				HolsterWeapon();
 				break;
 
 			default:
@@ -163,23 +169,54 @@ public class Barney : TalkMonster
 		}
 	}
 
+	public virtual void ConfigureModel()
+	{
+		Body = BodyGunHolstered;
+		_gunDrawn = false;
+	}
+
+	protected virtual void DrawWeapon()
+	{
+		Body = BodyGunDrawn;
+		_gunDrawn = true;
+	}
+
+	protected virtual void HolsterWeapon()
+	{
+		Body = BodyGunHolstered;
+		_gunDrawn = false;
+	}
+
+	protected virtual void DropWeaponOnDeath()
+	{
+		if ( Body < BodyGunGone )
+		{
+			Body = BodyGunGone;
+
+			DropItem( "weapon_9mmhandgun", Server.GetAttachment( this, 0 ), Vector3.Zero );
+		}
+	}
+
+	protected virtual void PrecacheExtra()
+	{
+	}
+
 	public override void Spawn()
 	{
 		Precache();
 
-		SetModel( "models/barney.mdl" );
+		SetModel( AllyModel );
 		SetSize( HumanHullMin, HumanHullMax );
 
 		Solid = Solid.SlideBox;
 		MoveType = MoveType.Step;
 		MonsterBloodColor = BloodColorRed;
-		Health = HalfLifeDll.SkillData.BarneyHealth;
+		Health = SpawnHealth;
 		ViewOffset = new Vector3( 0f, 0f, 50f );
 		FieldOfView = ViewFieldWide;
 		MonsterState = MonsterState.None;
 
-		Body = 0;
-		_gunDrawn = false;
+		ConfigureModel();
 
 		Capability = CapabilityHear | CapabilityTurnHead | CapabilityDoorsGroup;
 
@@ -189,7 +226,7 @@ public class Barney : TalkMonster
 
 	public override void Precache()
 	{
-		Server.PrecacheModel( "models/barney.mdl" );
+		Server.PrecacheModel( AllyModel );
 
 		Server.PrecacheSound( "barney/ba_attack1.wav" );
 		Server.PrecacheSound( "barney/ba_attack2.wav" );
@@ -203,6 +240,7 @@ public class Barney : TalkMonster
 		Server.PrecacheSound( "barney/ba_die3.wav" );
 
 		TalkInit();
+		PrecacheExtra();
 
 		base.Precache();
 	}
@@ -211,29 +249,29 @@ public class Barney : TalkMonster
 	{
 		base.TalkInit();
 
-		Groups[TalkGroup.Answer] = "BA_ANSWER";
-		Groups[TalkGroup.Question] = "BA_QUESTION";
-		Groups[TalkGroup.Idle] = "BA_IDLE";
-		Groups[TalkGroup.Stare] = "BA_STARE";
-		Groups[TalkGroup.Use] = "BA_OK";
-		Groups[TalkGroup.UnUse] = "BA_WAIT";
-		Groups[TalkGroup.Stop] = "BA_STOP";
+		Groups[TalkGroup.Answer] = $"{TalkPrefix}_ANSWER";
+		Groups[TalkGroup.Question] = $"{TalkPrefix}_QUESTION";
+		Groups[TalkGroup.Idle] = $"{TalkPrefix}_IDLE";
+		Groups[TalkGroup.Stare] = $"{TalkPrefix}_STARE";
+		Groups[TalkGroup.Use] = $"{TalkPrefix}_OK";
+		Groups[TalkGroup.UnUse] = $"{TalkPrefix}_WAIT";
+		Groups[TalkGroup.Stop] = $"{TalkPrefix}_STOP";
 
-		Groups[TalkGroup.NoShoot] = "BA_SCARED";
-		Groups[TalkGroup.Hello] = "BA_HELLO";
+		Groups[TalkGroup.NoShoot] = $"{TalkPrefix}_SCARED";
+		Groups[TalkGroup.Hello] = $"{TalkPrefix}_HELLO";
 
-		Groups[TalkGroup.PlayerHurt1] = "!BA_CUREA";
-		Groups[TalkGroup.PlayerHurt2] = "!BA_CUREB";
-		Groups[TalkGroup.PlayerHurt3] = "!BA_CUREC";
+		Groups[TalkGroup.PlayerHurt1] = $"!{TalkPrefix}_CUREA";
+		Groups[TalkGroup.PlayerHurt2] = $"!{TalkPrefix}_CUREB";
+		Groups[TalkGroup.PlayerHurt3] = $"!{TalkPrefix}_CUREC";
 
 		Groups[TalkGroup.PreHello] = null;
 		Groups[TalkGroup.PreIdle] = null;
-		Groups[TalkGroup.PreQuestion] = "BA_PQUEST";
+		Groups[TalkGroup.PreQuestion] = $"{TalkPrefix}_PQUEST";
 
-		Groups[TalkGroup.Smell] = "BA_SMELL";
+		Groups[TalkGroup.Smell] = $"{TalkPrefix}_SMELL";
 
-		Groups[TalkGroup.Wound] = "BA_WOUND";
-		Groups[TalkGroup.Mortal] = "BA_MORTAL";
+		Groups[TalkGroup.Wound] = $"{TalkPrefix}_WOUND";
+		Groups[TalkGroup.Mortal] = $"{TalkPrefix}_MORTAL";
 
 		VoicePitch = 100;
 	}
@@ -263,20 +301,20 @@ public class Barney : TalkMonster
 		{
 			if ( HasMemory( MemorySuspicious ) || IsFacing( attacker, Origin ) )
 			{
-				PlaySentence( "BA_MAD", 4f, Server.VolumeNormal, Server.AttenuationNormal );
+				PlaySentence( Sentence( "MAD" ), 4f, Server.VolumeNormal, Server.AttenuationNormal );
 
 				Remember( MemoryProvoked );
 				StopFollowing( true );
 			}
 			else
 			{
-				PlaySentence( "BA_SHOT", 4f, Server.VolumeNormal, Server.AttenuationNormal );
+				PlaySentence( Sentence( "SHOT" ), 4f, Server.VolumeNormal, Server.AttenuationNormal );
 				Remember( MemorySuspicious );
 			}
 		}
 		else if ( !enemy.IsPlayer && DeadFlag == DeadNo )
 		{
-			PlaySentence( "BA_SHOT", 4f, Server.VolumeNormal, Server.AttenuationNormal );
+			PlaySentence( Sentence( "SHOT" ), 4f, Server.VolumeNormal, Server.AttenuationNormal );
 		}
 
 		return result;
@@ -331,12 +369,7 @@ public class Barney : TalkMonster
 
 	public override void Killed( BaseEntity attacker, int gib )
 	{
-		if ( Body < BodyGunGone )
-		{
-			Body = BodyGunGone;
-
-			DropItem( "weapon_9mmhandgun", Server.GetAttachment( this, 0 ), Vector3.Zero );
-		}
+		DropWeaponOnDeath();
 
 		SetUse( null );
 
@@ -378,7 +411,7 @@ public class Barney : TalkMonster
 			return GetScheduleOfType( ScheduleType.TakeCoverFromBestSound );
 
 		if ( HasConditions( ConditionEnemyDead ) && OkToSpeak() )
-			PlaySentence( "BA_KILL", 4f, Server.VolumeNormal, Server.AttenuationNormal );
+			PlaySentence( Sentence( "KILL" ), 4f, Server.VolumeNormal, Server.AttenuationNormal );
 
 		switch ( MonsterState )
 		{
@@ -425,7 +458,7 @@ public class Barney : TalkMonster
 
 	public override void DeclineFollowing()
 	{
-		PlaySentence( "BA_POK", 2f, Server.VolumeNormal, Server.AttenuationNormal );
+		PlaySentence( Sentence( "POK" ), 2f, Server.VolumeNormal, Server.AttenuationNormal );
 	}
 }
 

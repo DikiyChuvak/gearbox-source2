@@ -201,12 +201,23 @@ public class DrillSergeant : AllyGruntBase
 }
 
 [LinkEntityToClass( "monster_otis" )]
-public class Otis : AllyGruntBase
+public class Otis : Barney
 {
-	protected override string AllyModel => "models/otis.mdl";
-	protected override float AllyHealth => HalfLifeDll.SkillData.OtisHealth;
+	private const int BodygroupWeapons = 1;
+	private const int BodygroupHeads = 2;
+	private const int WeaponNone = 0;
+	private const int WeaponDesertEagle = 1;
 
-	public override int Classify() => ClassPlayerAlly;
+	[Save( FieldType.Integer )]
+	private int _head;
+	[Save( FieldType.Integer )]
+	private int _bodyState;
+
+	protected override string AllyModel => "models/otis.mdl";
+	protected override float SpawnHealth => HalfLifeDll.SkillData.OtisHealth;
+	protected override string TalkPrefix => "OT";
+	protected override Bullet FireBullet => Bullet.Player357;
+	protected override string FireSound => "weapons/de_shot1.wav";
 
 	public override int Relationship( BaseEntity target )
 	{
@@ -216,6 +227,75 @@ public class Otis : AllyGruntBase
 			return RelationshipHate;
 
 		return base.Relationship( target );
+	}
+
+	public override bool KeyValue( string key, string value )
+	{
+		switch ( key )
+		{
+			case "head":
+				_head = Util.Atoi( value );
+				return true;
+			case "bodystate":
+				_bodyState = Util.Atoi( value );
+				return true;
+			default:
+				return base.KeyValue( key, value );
+		}
+	}
+
+	protected override void PrecacheExtra()
+	{
+		Server.PrecacheSound( "weapons/de_shot1.wav" );
+	}
+
+	public override void ConfigureModel()
+	{
+		if ( _head < 0 )
+			_head = Server.RandomLong( 0, 1 );
+		else if ( _head > 1 )
+			_head %= 2;
+
+		if ( _bodyState < 0 )
+			_bodyState = WeaponNone;
+		else if ( _bodyState > 2 )
+			_bodyState = WeaponNone;
+
+		SetBodygroup( BodygroupWeapons, _bodyState );
+		SetBodygroup( BodygroupHeads, _head );
+
+		_gunDrawn = _bodyState == WeaponDesertEagle;
+	}
+
+	protected override void DrawWeapon()
+	{
+		if ( GetBodygroup( BodygroupWeapons ) != WeaponNone )
+			return;
+
+		SetBodygroup( BodygroupWeapons, WeaponDesertEagle );
+		_bodyState = WeaponDesertEagle;
+		_gunDrawn = true;
+	}
+
+	protected override void HolsterWeapon()
+	{
+		if ( GetBodygroup( BodygroupWeapons ) != WeaponDesertEagle )
+			return;
+
+		SetBodygroup( BodygroupWeapons, WeaponNone );
+		_bodyState = WeaponNone;
+		_gunDrawn = false;
+	}
+
+	protected override void DropWeaponOnDeath()
+	{
+		if ( GetBodygroup( BodygroupWeapons ) != WeaponDesertEagle )
+			return;
+
+		SetBodygroup( BodygroupWeapons, WeaponNone );
+		_bodyState = WeaponNone;
+
+		DropItem( "weapon_eagle", Server.GetAttachment( this, 0 ), Vector3.Zero );
 	}
 }
 

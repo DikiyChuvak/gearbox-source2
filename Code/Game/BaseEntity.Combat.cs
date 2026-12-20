@@ -241,6 +241,20 @@ partial class BaseEntity
 				{
 					switch ( bulletType )
 					{
+						case Bullet.Player357:
+							entity.TraceAttack( attacker, HalfLifeDll.SkillData.PlrDmg357, direction, trace, DamageBullet );
+
+							TextureType.PlaySound( trace, source, end, bulletType );
+							Combat.DecalGunshot( trace, bulletType );
+							break;
+
+						case Bullet.PlayerEagle:
+							entity.TraceAttack( attacker, HalfLifeDll.SkillData.PlrDmgEagle, direction, trace, DamageBullet );
+
+							TextureType.PlaySound( trace, source, end, bulletType );
+							Combat.DecalGunshot( trace, bulletType );
+							break;
+
 						default:
 							entity.TraceAttack( attacker, HalfLifeDll.SkillData.MonDmg9MM, direction, trace, DamageBullet );
 

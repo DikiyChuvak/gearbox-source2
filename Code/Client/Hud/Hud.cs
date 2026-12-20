@@ -355,12 +355,7 @@ public sealed class Hud( HalfLifeClientDll dll )
 
 	public int Resolution()
 	{
-		if ( ScreenWidth > 2560 && ScreenHeight > 1600 )
-			return 2560;
-
-		if ( ScreenWidth >= 1280 && ScreenHeight > 720 )
-			return 1280;
-
+		// Opposing Force's sprites/hud.txt only provides 320 and 640 layouts.
 		return ScreenWidth >= 640 ? 640 : 320;
 	}
 
@@ -393,6 +388,10 @@ public sealed class Hud( HalfLifeClientDll dll )
 		}
 
 		NumberZero = GetSpriteIndex( "number_0" );
+
+		if ( NumberZero < 0 )
+			return;
+
 		FontHeight = _spriteRects[NumberZero].Bottom - _spriteRects[NumberZero].Top;
 
 		Ammo.VidInit();

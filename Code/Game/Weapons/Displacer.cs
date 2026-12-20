@@ -454,7 +454,16 @@ public class Displacer : BasePlayerWeapon
 		Sound.Stop( Player, SoundChannel.Weapon, "weapons/displacer_spin.wav" );
 
 		Player.DisplacerReturn = Player.Origin;
-		Player.OnRope = false;
+
+		if ( Player.IsOnRope )
+		{
+			Player.MoveType = MoveType.Walk;
+			Player.Solid = Solid.SlideBox;
+			Player.SetOnRopeState( false );
+			Player.GetRope()?.DetachObject();
+			Player.SetRope( null );
+			Player.SetIsClimbing( false );
+		}
 
 		var destination = Util.FindEntityByClassname( null, "info_displacer_xen_target" );
 

@@ -408,6 +408,16 @@ partial class Player
 				GiveNamedItem( "weapon_snark" );
 				GiveNamedItem( "weapon_hornetgun" );
 
+				GiveNamedItem( "weapon_eagle" );
+				GiveNamedItem( "weapon_sporelauncher" );
+				GiveNamedItem( "weapon_shockrifle" );
+				GiveNamedItem( "weapon_knife" );
+				GiveNamedItem( "weapon_m249" );
+				GiveNamedItem( "weapon_pipewrench" );
+				GiveNamedItem( "weapon_grapple" );
+				GiveNamedItem( "weapon_sniperrifle" );
+				GiveNamedItem( "weapon_displacer" );
+
 				HalfLifeDll.EvilImpulse101 = false;
 				break;
 

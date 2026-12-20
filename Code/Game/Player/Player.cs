@@ -30,6 +30,7 @@ public partial class Player : BaseMonster
 	public const int PhysicsFlagDucking = 1 << 3;
 	public const int PhysicsFlagUsing = 1 << 4;
 	public const int PhysicsFlagObserver = 1 << 5;
+	public const int PhysicsFlagOnRope = 1 << 6;
 
 	public const int WeaponSuit = 31;
 	public const int WeaponAllWeapons = ~(1 << WeaponSuit);
@@ -211,7 +212,55 @@ public partial class Player : BaseMonster
 
 	[Save( FieldType.PositionVector )]
 	public Vector3 DisplacerReturn;
-	public bool OnRope;
+
+	[Save( FieldType.ClassPtr )]
+	private EnvRope _rope;
+	[Save( FieldType.Time )]
+	private float _lastClimbTime;
+	[Save( FieldType.Boolean )]
+	private bool _isClimbing;
+
+	public EnvRope Rope
+	{
+		get => _rope;
+		set => _rope = value;
+	}
+
+	public bool OnRope
+	{
+		get => IsOnRope;
+		set => SetOnRopeState( value );
+	}
+
+	public bool IsOnRope => (PhysicsFlags & PhysicsFlagOnRope) != 0;
+
+	public void SetOnRopeState( bool onRope )
+	{
+		if ( onRope )
+			PhysicsFlags |= PhysicsFlagOnRope;
+		else
+			PhysicsFlags &= ~PhysicsFlagOnRope;
+	}
+
+	public EnvRope GetRope() => _rope;
+
+	public void SetRope( EnvRope rope ) => _rope = rope;
+
+	public void SetIsClimbing( bool climbing ) => _isClimbing = climbing;
+
+	private void ReleaseRope( bool restoreMovement )
+	{
+		if ( restoreMovement )
+		{
+			MoveType = MoveType.Walk;
+			Solid = Solid.SlideBox;
+		}
+
+		PhysicsFlags &= ~PhysicsFlagOnRope;
+		_rope?.DetachObject();
+		_rope = null;
+		_isClimbing = false;
+	}
 
 	public BaseEntity Tank
 	{
@@ -286,6 +335,8 @@ public partial class Player : BaseMonster
 		DamageTypeBits = 0;
 		PhysicsFlags = 0;
 		LongJump = false;
+		_rope = null;
+		_isClimbing = false;
 
 		Server.SetPhysicsKeyValue( this, "slj", "0" );
 		Server.SetPhysicsKeyValue( this, "hl", "1" );
@@ -467,6 +518,113 @@ public partial class Player : BaseMonster
 			EntityFlags |= EntityFlags.OnTrain;
 		else
 			EntityFlags &= ~EntityFlags.OnTrain;
+
+		if ( IsOnRope && _rope is not null )
+		{
+			MakeVectors( ViewAngle );
+
+			Velocity = Vector3.Zero;
+
+			var attachPos = _rope.GetAttachedObjectsPosition();
+
+			Origin = attachPos;
+
+			var right = Globals.Right;
+
+			if ( (Button & (int)InButtons.MoveRight) != 0 )
+			{
+				var vecForce = new Vector3( right.x, right.y, 0f );
+
+				_rope.ApplyForceFromPlayer( vecForce );
+			}
+
+			if ( (Button & (int)InButtons.MoveLeft) != 0 )
+			{
+				var vecForce = new Vector3( -right.x, -right.y, 0f );
+
+				_rope.ApplyForceFromPlayer( vecForce );
+			}
+
+			var forward = Globals.Forward;
+
+			if ( (Button & (int)(InButtons.Back | InButtons.Forward)) != 0 )
+			{
+				if ( (forward.x * forward.x) + (forward.y * forward.y) - (forward.z * forward.z) <= 0f )
+				{
+					if ( _isClimbing )
+					{
+						var delta = Globals.Time - _lastClimbTime;
+
+						_lastClimbTime = Globals.Time;
+
+						if ( (Button & (int)InButtons.Forward) != 0 )
+						{
+							if ( forward.z < 0f )
+							{
+								if ( !_rope.MoveDown( delta ) )
+								{
+									ReleaseRope( true );
+									return;
+								}
+							}
+							else
+							{
+								_rope.MoveUp( delta );
+							}
+						}
+
+						if ( (Button & (int)InButtons.Back) != 0 )
+						{
+							if ( forward.z < 0f )
+							{
+								_rope.MoveUp( delta );
+							}
+							else if ( !_rope.MoveDown( delta ) )
+							{
+								ReleaseRope( true );
+								return;
+							}
+						}
+					}
+					else
+					{
+						_isClimbing = true;
+						_lastClimbTime = Globals.Time;
+					}
+				}
+				else
+				{
+					var vecForce = new Vector3( forward.x, forward.y, 0f );
+
+					if ( (Button & (int)InButtons.Back) != 0 )
+						vecForce = new Vector3( -forward.x, -forward.y, 0f );
+
+					_rope.ApplyForceFromPlayer( vecForce );
+					_isClimbing = false;
+				}
+			}
+			else
+			{
+				_isClimbing = false;
+			}
+
+			if ( (ButtonPressed & (int)InButtons.Jump) != 0 )
+			{
+				var dir = (Globals.Up * 165f) + (Globals.Forward * 150f);
+				var velocity = _rope.GetAttachedObjectsVelocity() * 2f;
+
+				if ( MathLib.Length( velocity ) > 0f )
+					velocity = velocity * (1f / MathLib.Length( velocity ));
+
+				velocity *= 200f;
+
+				Velocity = velocity + dir;
+
+				ReleaseRope( true );
+			}
+
+			return;
+		}
 
 		if ( (PhysicsFlags & PhysicsFlagOnTrain) != 0 )
 		{

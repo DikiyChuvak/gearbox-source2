@@ -155,8 +155,21 @@ public static class PlayerModelImage
 
 	private static Image Render( string name )
 	{
-		if ( ReadPose( $"{name}.bmp" ) is not { } pose || FindModel( $"{name}.mdl" ) is not { } model )
+		if ( FindModel( $"{name}.mdl" ) is not { } model )
 			return null;
+
+		var pose = ReadPose( $"{name}.bmp" ) ?? new Pose
+		{
+			Wide = 164,
+			Tall = 200,
+			Distance = 209.767f,
+			Focal = 470.204f,
+			AmbientLight = 148.725f,
+			ShadeLight = 151.444f,
+			LightVector = new Vector3( -0.925701f, 0.174386f, -0.335661f ),
+			LightColor = new Vector3( 1.04123f, 1.04392f, 1.022f ),
+			Gamma = 0.934463f
+		};
 
 		var weapon = FindModel( pose.Weapon );
 		var colors = Render( pose, model, weapon, false );
@@ -280,7 +293,7 @@ public static class PlayerModelImage
 		var index = Array.FindIndex( file.Textures, x => source.Name.EndsWith( $"/{x.Name}.vmat", StringComparison.OrdinalIgnoreCase ) );
 
 		if ( mask )
-			(remaps.GetValueOrDefault( index ) ?? TextureRemap.None).ToMask( pixels );
+			(remaps.GetValueOrDefault( index ) ?? file.GetRemap( index ) ?? TextureRemap.None).ToMask( pixels );
 		else if ( gains.TryGetValue( index, out var gain ) )
 			ApplyGain( pixels, gain );
 

@@ -20,9 +20,12 @@ public static class PlayerSkins
 
 	public static Material Find( Studio.File file, Material source, Material material, int topColor, int bottomColor )
 	{
-		var index = Array.FindIndex( file.Textures, x => TextureRemap.IsRemapped( x.Name ) && source.Name.EndsWith( $"/{x.Name}.vmat", StringComparison.OrdinalIgnoreCase ) );
+		var index = Array.FindIndex( file.Textures, x => source.Name.EndsWith( $"/{x.Name}.vmat", StringComparison.OrdinalIgnoreCase ) );
 
 		if ( index < 0 )
+			return material;
+
+		if ( file.GetRemap( index ) is null && !TextureRemap.IsRemapped( file.Textures[index].Name ) && (index != 0 || file.Header.Name.IndexOf( "models/player/", StringComparison.OrdinalIgnoreCase ) < 0 && file.Header.Name.IndexOf( "player\\", StringComparison.OrdinalIgnoreCase ) < 0) )
 			return material;
 
 		var key = (material, topColor, bottomColor);

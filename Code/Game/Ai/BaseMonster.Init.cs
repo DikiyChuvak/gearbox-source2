@@ -363,13 +363,54 @@ partial class BaseMonster
 	{
 		var graph = HalfLifeDll.WorldGraph;
 		var path = new int[Graph.MaxPathSize];
+		var hull = graph.HullIndex( this );
 		var sourceNode = graph.FindNearestNode( Origin, this );
 		var destinationNode = graph.FindNearestNode( destination, this );
 
-		if ( sourceNode == -1 || destinationNode == -1 )
+		if ( destinationNode == -1 )
 			return false;
 
-		var result = graph.FindShortestPath( path, sourceNode, destinationNode, graph.HullIndex( this ), Capability );
+		var result = 0;
+
+		if ( sourceNode != -1 && CheckLocalMove( Origin, graph.Nodes[sourceNode].Origin, null, out _ ) == LocalMove.Valid )
+			result = graph.FindShortestPath( path, sourceNode, destinationNode, hull, Capability );
+
+		if ( result == 0 )
+		{
+			var nodeType = graph.NodeType( this );
+			var candidates = new List<(int Node, float Distance)>();
+
+			for ( var i = 0; i < graph.NodeCount; i++ )
+			{
+				var node = graph.Nodes[i];
+
+				if ( (node.NodeInfo & nodeType) == 0 )
+					continue;
+
+				candidates.Add( (i, MathLib.Length2D( node.Origin - Origin )) );
+			}
+
+			candidates.Sort( ( a, b ) => a.Distance.CompareTo( b.Distance ) );
+
+			foreach ( var candidate in candidates )
+			{
+				var node = graph.Nodes[candidate.Node];
+
+				if ( CheckLocalMove( Origin, node.Origin, null, out _ ) != LocalMove.Valid )
+					continue;
+
+				var candidatePath = new int[Graph.MaxPathSize];
+				var candidateResult = graph.FindShortestPath( candidatePath, candidate.Node, destinationNode, hull, Capability );
+
+				if ( candidateResult == 0 )
+					continue;
+
+				sourceNode = candidate.Node;
+				result = candidateResult;
+				path = candidatePath;
+				break;
+			}
+		}
 
 		if ( result == 0 )
 		{

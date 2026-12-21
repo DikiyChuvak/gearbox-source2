@@ -12,8 +12,18 @@ partial class File
 	{
 		ref readonly var texture = ref Textures[index];
 
-		if ( _remaps is not null || !TextureRemap.TryGetRange( texture.Name, out var low, out var mid, out var high ) )
+		if ( _remaps is not null )
 			return null;
+
+		if ( !TextureRemap.TryGetRange( texture.Name, out var low, out var mid, out var high ) )
+		{
+			if ( index != 0 )
+				return null;
+
+			low = 160;
+			mid = 191;
+			high = 223;
+		}
 
 		var size = texture.Width * texture.Height;
 		var palette = _textureData.AsSpan( texture.Index + size, PaletteEntries * 3 ).ToArray();

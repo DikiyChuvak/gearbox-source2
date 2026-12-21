@@ -717,13 +717,8 @@ partial class BaseMonster
 
 		if ( MonsterState == MonsterState.Script )
 		{
-			if ( Health > 0f || !RagdollAllowed() )
-			{
-				SetConditions( ConditionLightDamage );
-				return false;
-			}
-
-			Cine?.CancelScript();
+			SetConditions( ConditionLightDamage );
+			return false;
 		}
 
 		if ( Health <= 0f )

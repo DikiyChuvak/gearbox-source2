@@ -126,7 +126,7 @@ public static class Animation
 		if ( model is null )
 			return;
 
-		if ( entity.Sequence >= model.Sequences.Length )
+		if ( entity.Sequence < 0 || entity.Sequence >= model.Sequences.Length )
 		{
 			frameRate = 0f;
 			groundSpeed = 0f;
@@ -152,7 +152,7 @@ public static class Animation
 
 	public static SequenceFlags GetSequenceFlags( File model, Edict entity )
 	{
-		if ( model is null || entity.Sequence >= model.Sequences.Length )
+		if ( model is null || entity.Sequence < 0 || entity.Sequence >= model.Sequences.Length )
 			return 0;
 
 		return model.Sequences[entity.Sequence].Flags;
@@ -160,7 +160,7 @@ public static class Animation
 
 	public static int GetAnimationEvent( File model, Edict entity, ref MonsterEvent monsterEvent, float start, float end, int index )
 	{
-		if ( model is null || entity.Sequence >= model.Sequences.Length )
+		if ( model is null || entity.Sequence < 0 || entity.Sequence >= model.Sequences.Length )
 			return 0;
 
 		ref readonly var sequence = ref model.Sequences[entity.Sequence];
@@ -239,7 +239,7 @@ public static class Animation
 
 	public static float SetBlending( File model, Edict entity, int blender, float value )
 	{
-		if ( model is null )
+		if ( model is null || entity.Sequence < 0 || entity.Sequence >= model.Sequences.Length )
 			return value;
 
 		ref readonly var sequence = ref model.Sequences[entity.Sequence];

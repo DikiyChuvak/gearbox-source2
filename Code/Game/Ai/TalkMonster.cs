@@ -209,6 +209,8 @@ public abstract class TalkMonster : BaseMonster
 		"monster_sitting_scientist"
 	];
 
+	public virtual string[] FriendClasses => Friends;
+
 	[Save( FieldType.Integer )]
 	public int Said;
 	[Save( FieldType.Integer )]
@@ -225,6 +227,8 @@ public abstract class TalkMonster : BaseMonster
 	public float StopTalkTime;
 	[Save( FieldType.EHandle )]
 	private BaseEntity _talkTarget;
+	[Save( FieldType.Boolean )]
+	private bool _startSuspicious;
 
 	public int VoicePitch;
 	public readonly string[] Groups = new string[TalkGroup.Count];
@@ -485,7 +489,7 @@ public abstract class TalkMonster : BaseMonster
 	public BaseEntity EnumFriends( BaseEntity previous, int listNumber, bool trace )
 	{
 		var friend = previous;
-		var friendName = Friends[FriendNumber( listNumber )];
+		var friendName = FriendClasses[FriendNumber( listNumber )];
 
 		while ( (friend = Util.FindEntityByClassname( friend, friendName )) is not null )
 		{
@@ -593,7 +597,7 @@ public abstract class TalkMonster : BaseMonster
 
 		for ( var i = (player ? 1 : FriendCount) - 1; i > -1; i-- )
 		{
-			var friendName = player ? "player" : Friends[FriendNumber( i )];
+			var friendName = player ? "player" : FriendClasses[FriendNumber( i )];
 
 			if ( friendName is null )
 				continue;
@@ -911,6 +915,12 @@ public abstract class TalkMonster : BaseMonster
 	{
 		if ( !HasConditions( ConditionSeeClient ) )
 			SetConditions( ConditionClientUnseen );
+
+		if ( _startSuspicious && !HasMemory( MemoryProvoked ) )
+		{
+			Util.Alert( AlertType.Console, "Talk Monster Pre-Provoked\n" );
+			Remember( MemoryProvoked );
+		}
 	}
 
 	public void TrySmellTalk()
@@ -1024,6 +1034,9 @@ public abstract class TalkMonster : BaseMonster
 				return true;
 			case "UnUseSentence":
 				UnUseSentence = Server.AllocString( value );
+				return true;
+			case "suspicious":
+				_startSuspicious = Util.Atoi( value ) != 0;
 				return true;
 			default:
 				return base.KeyValue( key, value );

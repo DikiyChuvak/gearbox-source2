@@ -52,6 +52,13 @@ partial class Client
 			ServerBrowserDialog.Instance = null;
 
 			_gameUi = new GameUi( width, height );
+
+			if ( _fatalError is not null )
+			{
+				_gameUi.ShowFatalError( _fatalError );
+				return;
+			}
+
 			_gameUi.Start( previous, _gameUiActivated, inGame, multiplayer );
 		}
 

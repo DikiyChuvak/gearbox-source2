@@ -8,8 +8,10 @@ public static class FacepunchSky
 {
 	private const string CubeDirectory = "goldsrcsky";
 	private const string ModelDirectory = "goldsrcskybox";
+	private const string SkyDirectory = "gfx/env";
 
 	private static readonly string[] CubeSides = ["rt", "lf", "bk", "ft", "up", "dn"];
+	private static readonly string[] TextureSides = ["rt", "bk", "lf", "ft", "up", "dn"];
 
 	private static string _name;
 	private static Sandbox.Model _model;
@@ -29,14 +31,69 @@ public static class FacepunchSky
 		if ( name == _name && _scene is not null )
 			return _scene;
 
-		if ( Material.Load( $"{CubeDirectory}/{name}.vmat" ) is not { } material || material.GetTexture( "g_tSkyTexture" ) is not { IsError: false, Width: > 1 } cube )
+		if ( string.IsNullOrWhiteSpace( name ) )
+			return null;
+
+		if ( LoadFromTextures( name, out var scene ) )
+		{
+			_name = name;
+
+			return _scene = scene;
+		}
+
+		if ( LoadCube( name ) is not { } cube )
 			return null;
 
 		_materials = [];
 		_model = SkyModel.Create( $"{ModelDirectory}/{name}.vmdl", side => ReadSide( cube, side ), _materials );
 		_name = name;
 
-		return _scene = new SceneFile
+		return _scene = CreateScene( _model );
+	}
+
+	private static bool LoadFromTextures( string name, out SceneFile scene )
+	{
+		scene = null;
+
+		var sides = new Dictionary<string, (byte[] Pixels, int Width, int Height)>( StringComparer.OrdinalIgnoreCase );
+
+		foreach ( var side in TextureSides )
+		{
+			if ( Server.LoadMountFile( $"{SkyDirectory}/{name}{side}.tga" ) is not { } data )
+				return false;
+
+			var decoded = TgaTextureLoader.Decode( data );
+
+			if ( decoded.Pixels is null || decoded.Width <= 1 || decoded.Height <= 1 )
+				return false;
+
+			sides[side] = decoded;
+		}
+
+		var materials = new List<Material>();
+		var model = SkyModel.Create( $"{ModelDirectory}/{name}.vmdl", side => sides.GetValueOrDefault( side ), materials );
+
+		if ( materials.Count == 0 )
+			return false;
+
+		_materials = materials;
+		_model = model;
+		scene = CreateScene( model );
+
+		return true;
+	}
+
+	private static Texture LoadCube( string name )
+	{
+		return Material.Load( $"{CubeDirectory}/{name}.vmat" ) is { } material
+			&& material.GetTexture( "g_tSkyTexture" ) is { IsError: false, Width: > 1 } cube
+				? cube
+				: null;
+	}
+
+	private static SceneFile CreateScene( Sandbox.Model model )
+	{
+		return new SceneFile
 		{
 			Id = Guid.NewGuid(),
 			GameObjects =
@@ -50,7 +107,7 @@ public static class FacepunchSky
 					{
 						["__type"] = "Sandbox.ModelRenderer",
 						["__guid"] = Guid.NewGuid(),
-						["Model"] = _model.Name
+						["Model"] = model.Name
 					} )
 				}
 			]

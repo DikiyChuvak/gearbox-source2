@@ -301,6 +301,57 @@ public abstract class SquadMonster : BaseMonster
 		return updatedLastKnownPosition;
 	}
 
+	public override bool TakeDamage( BaseEntity inflictor, BaseEntity attacker, float damage, int damageType )
+	{
+		if ( damage >= MaxHealth && attacker is not null )
+		{
+			var squadLeader = MySquadLeader();
+
+			for ( var i = 0; i < MaxSquadMembers - 1; i++ )
+			{
+				var squadMember = squadLeader.MySquadMember( i );
+
+				if ( squadMember is null || squadMember == squadLeader || squadMember.EnemyEntity is not null )
+					continue;
+
+				BaseEntity.AttackDir = Util.Normalize( (attacker.Origin + attacker.ViewOffset) - (squadMember.Origin + squadMember.ViewOffset) );
+
+				var trace = Util.TraceLine( squadMember.Origin + squadMember.ViewOffset, attacker.Origin + attacker.ViewOffset + (BaseEntity.AttackDir * DistLook), DontIgnoreMonsters, squadMember );
+
+				if ( trace.Fraction == 1f )
+				{
+					IdealMonsterState = MonsterState.Hunt;
+				}
+				else
+				{
+					squadMember.EnemyEntity = trace.Ent as BaseEntity;
+					squadMember.EnemyLastKnownPosition = attacker.Origin;
+					squadMember.SetConditions( ConditionNewEnemy );
+				}
+			}
+
+			if ( squadLeader.EnemyEntity is null )
+			{
+				BaseEntity.AttackDir = Util.Normalize( (attacker.Origin + attacker.ViewOffset) - (squadLeader.Origin + squadLeader.ViewOffset) );
+
+				var trace = Util.TraceLine( squadLeader.Origin + squadLeader.ViewOffset, attacker.Origin + attacker.ViewOffset + (BaseEntity.AttackDir * DistLook), DontIgnoreMonsters, squadLeader );
+
+				if ( trace.Fraction == 1f )
+				{
+					IdealMonsterState = MonsterState.Hunt;
+				}
+				else
+				{
+					squadLeader.EnemyEntity = trace.Ent as BaseEntity;
+					squadLeader.EnemyLastKnownPosition = attacker.Origin;
+					squadLeader.SetConditions( ConditionNewEnemy );
+				}
+			}
+		}
+
+		return base.TakeDamage( inflictor, attacker, damage, damageType );
+	}
+
 	public override void StartMonster()
 	{
 		base.StartMonster();

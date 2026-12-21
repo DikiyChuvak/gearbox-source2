@@ -530,45 +530,6 @@ public class TriggerGeneWormHit : BaseTrigger
 	}
 }
 
-[LinkEntityToClass( "info_pitworm_steam_lock" )]
-public class InfoPitwormSteamLock : PointEntity
-{
-	public override void Spawn()
-	{
-		Solid = Solid.Not;
-		MoveType = MoveType.None;
-		Effects = Effects.NoDraw;
-		SetOrigin( Origin );
-	}
-
-	public override void Use( BaseEntity activator, BaseEntity caller, UseType useType, float value )
-	{
-		if ( Util.FindEntityByClassname( null, "monster_pitworm_up" ) is PitwormUp pitworm )
-			pitworm.LockTopLevel();
-	}
-}
-
-[LinkEntityToClass( "pitworm_gibshooter" )]
-public class PitwormGibShooter : GibShooter
-{
-	public override void Precache()
-	{
-		GibModelIndex = Server.PrecacheModel( "models/pit_worm_gibs.mdl" );
-	}
-
-	public override Gib CreateGib()
-	{
-		if ( Cvar.GetFloat( "violence_hgibs" ) == 0f )
-			return null;
-
-		var gib = Server.CreateEntity<Gib>();
-		gib.Spawn( "models/pit_worm_gibs.mdl" );
-		gib.GibBloodColor = BloodColorGreen;
-		gib.Body = Body > 1 ? Server.RandomLong( 0, Body - 1 ) : 0;
-		return gib;
-	}
-}
-
 [LinkEntityToClass( "monster_blkop_apache" )]
 public class BlackOpsApache : Apache
 {
@@ -613,73 +574,12 @@ public class Op4Loader : GenericMonster
 		MonsterInit();
 	}
 
+	public override void SetYawSpeed() => YawSpeed = 90f;
+
 	public override bool TakeDamage( BaseEntity inflictor, BaseEntity attacker, float damage, int damageType ) => true;
 
 	public override void TraceAttack( BaseEntity attacker, float damage, Vector3 direction, in Trace trace, int damageType )
 	{
 		Util.Ricochet( trace.EndPos, Server.RandomFloat( 1f, 2f ) );
-	}
-}
-
-[LinkEntityToClass( "monster_pitworm_up" )]
-public class PitwormUp : BaseMonster
-{
-	public override int Classify() => ClassAlienMilitary;
-
-	public override void Precache()
-	{
-		Server.PrecacheModel( "models/pit_worm_up.mdl" );
-		Server.PrecacheModel( "models/pit_worm_gibs.mdl" );
-	}
-
-	public override void Spawn()
-	{
-		Precache();
-
-		MoveType = MoveType.Fly;
-		Solid = Solid.BBox;
-		SetModel( "models/pit_worm_up.mdl" );
-		SetSize( new Vector3( -32f, -32f, 0f ), new Vector3( 32f, 32f, 64f ) );
-		Health = HalfLifeDll.SkillData.PitWormHealth;
-		MaxHealth = Health;
-		DeadFlag = DeadNo;
-		FieldOfView = 0.5f;
-		MonsterState = MonsterState.None;
-
-		MonsterInit();
-	}
-
-	public void LockTopLevel()
-	{
-		if ( Health < MaxHealth )
-			Health = MaxHealth;
-	}
-}
-
-[LinkEntityToClass( "monster_geneworm" )]
-public class GeneWorm : BaseMonster
-{
-	public override int Classify() => ClassAlienMonster;
-
-	public override void Precache()
-	{
-		Server.PrecacheModel( "models/geneworm.mdl" );
-	}
-
-	public override void Spawn()
-	{
-		Precache();
-
-		MoveType = MoveType.Fly;
-		Solid = Solid.Not;
-		SetModel( "models/geneworm.mdl" );
-		SetSize( new Vector3( -436.67f, -720.49f, -331.74f ), new Vector3( 425.29f, 164.85f, 355.68f ) );
-		Health = HalfLifeDll.SkillData.GeneWormHealth;
-		MaxHealth = Health;
-		DeadFlag = DeadNo;
-		FieldOfView = 0.5f;
-		MonsterState = MonsterState.None;
-
-		MonsterInit();
 	}
 }

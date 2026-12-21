@@ -144,10 +144,13 @@ public static class ScientistAi
 public class Scientist : TalkMonster
 {
 	public const int HeadCount = 4;
+	public const int HeadCountTotal = 6;
 	public const int HeadGlasses = 0;
 	public const int HeadEinstein = 1;
 	public const int HeadLuther = 2;
 	public const int HeadSlick = 3;
+	public const int HeadClipboard = 4;
+	public const int HeadStick = 5;
 
 	private const int AnimEventHeal = 1;
 	private const int AnimEventNeedleOn = 2;
@@ -359,10 +362,10 @@ public class Scientist : TalkMonster
 				Heal();
 				break;
 			case AnimEventNeedleOn:
-				Body = (Body % HeadCount) + HeadCount;
+				Body = (Body % HeadCountTotal) + HeadCountTotal;
 				break;
 			case AnimEventNeedleOff:
-				Body %= HeadCount;
+				Body %= HeadCountTotal;
 				break;
 			default:
 				base.HandleAnimEvent( monsterEvent );
@@ -372,6 +375,9 @@ public class Scientist : TalkMonster
 
 	public override void Spawn()
 	{
+		if ( Body == -1 )
+			Body = Server.RandomLong( 0, HeadCount - 1 );
+
 		Precache();
 
 		SetModel( ScientistModel );
@@ -388,9 +394,6 @@ public class Scientist : TalkMonster
 		Capability = CapabilityHear | CapabilityTurnHead | CapabilityOpenDoors | CapabilityAutoDoors | CapabilityUse;
 
 		Skin = 0;
-
-		if ( Body == -1 )
-			Body = Server.RandomLong( 0, HeadCount - 1 );
 
 		if ( Body == HeadLuther )
 			Skin = 1;
@@ -443,10 +446,11 @@ public class Scientist : TalkMonster
 		Groups[TalkGroup.Wound] = "SC_WOUND";
 		Groups[TalkGroup.Mortal] = "SC_MORTAL";
 
-		VoicePitch = (Body % 3) switch
+		VoicePitch = (Body % HeadCount) switch
 		{
 			HeadEinstein => 100,
 			HeadLuther => 95,
+			HeadSlick => 100,
 			_ => 105
 		};
 	}

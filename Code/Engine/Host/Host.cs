@@ -79,6 +79,12 @@ public static partial class Host
 		Cmd.Execute();
 	}
 
+	public static void DisconnectCommand()
+	{
+		if ( !DeferWhileLoading( "disconnect" ) )
+			Disconnect();
+	}
+
 	public static void Disconnect()
 	{
 		Client.Current?.Disconnect();

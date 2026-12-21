@@ -6,6 +6,7 @@ namespace HalfLife;
 [LinkEntityToClass( "monster_tentacle" )]
 public class Tentacle : BaseMonster
 {
+	private const int SpawnFlagUseLowerModel = 1 << 6;
 	private const int ActivityIdle = 1010;
 	private const int ActivityTap = 1020;
 	private const int ActivityStrike = 1030;
@@ -106,7 +107,7 @@ public class Tentacle : BaseMonster
 		Health = 75f;
 		Sequence = 0;
 
-		SetModel( "models/tentacle2.mdl" );
+		SetModel( (SpawnFlags & SpawnFlagUseLowerModel) != 0 ? "models/tentacle3.mdl" : "models/tentacle2.mdl" );
 		SetSize( new Vector3( -32f, -32f, 0f ), new Vector3( 32f, 32f, 64f ) );
 
 		DamageMode = DamageAim;
@@ -143,6 +144,7 @@ public class Tentacle : BaseMonster
 	public override void Precache()
 	{
 		Server.PrecacheModel( "models/tentacle2.mdl" );
+		Server.PrecacheModel( "models/tentacle3.mdl" );
 
 		Server.PrecacheSound( "ambience/flies.wav" );
 		Server.PrecacheSound( "ambience/squirm2.wav" );
@@ -186,22 +188,22 @@ public class Tentacle : BaseMonster
 
 	public static int Level( float height )
 	{
-		if ( height < 216f )
+		if ( height < 96f )
 			return 0;
 
-		if ( height < 408f )
+		if ( height < 150f )
 			return 1;
 
-		return height < 600f ? 2 : 3;
+		return height < 288f ? 2 : 3;
 	}
 
 	public float MyHeight()
 	{
 		return MyLevel() switch
 		{
-			1 => 256f,
-			2 => 448f,
-			3 => 640f,
+			1 => 136f,
+			2 => 190f,
+			3 => 328f,
 			_ => 0f
 		};
 	}

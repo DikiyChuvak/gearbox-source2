@@ -129,6 +129,7 @@ public class Item : BaseEntity
 }
 
 [LinkEntityToClass( "item_suit" )]
+[LinkEntityToClass( "item_vest" )]
 public class ItemSuit : Item
 {
 	private const int SpawnFlagShortLogon = 0x0001;
